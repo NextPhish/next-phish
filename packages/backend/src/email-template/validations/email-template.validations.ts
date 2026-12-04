@@ -25,6 +25,7 @@ export const GetEmailTemplatesSchema = z.object({
 
 const emailTemplateBaseSchema = z.object({
   name: z.string().trim().min(1, "Template name is required"),
+  subject: z.string().trim().min(1, "Email subject is required"),
   tags: z.array(z.string().trim().min(1, "Tag cannot be empty")).default([]),
   html: z.string().min(1, "Template HTML is required"),
   design: z.unknown().default({}),
@@ -37,6 +38,7 @@ export const CreateEmailTemplateCommandSchema = emailTemplateBaseSchema;
 
 export const UpdateEmailTemplateCommandSchema = emailTemplateBaseSchema.extend({
   id: z.string(),
+  subject: emailTemplateBaseSchema.shape.subject.optional(),
 });
 
 export const GetEmailTemplateByIdSchema = z.object({

@@ -41,11 +41,26 @@ describe("sending profile payloads", () => {
       "providerType",
     );
   });
+  it("uses null to clear a blank envelope sender only on updates", () => {
+    const blank = { ...values, envelopeSender: "  " };
+    expect(createSendingProfilePayload(blank).envelopeSender).toBeUndefined();
+    expect(updateSendingProfilePayload("profile-1", blank).envelopeSender).toBe(
+      null,
+    );
+    expect(
+      updateSendingProfilePayload("profile-1", {
+        ...values,
+        envelopeSender: " sender@example.com ",
+      }).envelopeSender,
+    ).toBe("sender@example.com");
+  });
+
   it("loads masked secrets as strings without modifying other config values", () => {
     expect(
       sendingProfileValuesFromView({
         ...values,
         replyToEmail: null,
+        envelopeSender: null,
         providerConfig: { apiKey: "[REDACTED]", port: 587, secure: false },
       }).providerConfig,
     ).toEqual({ apiKey: "[REDACTED]", port: "587", secure: "false" });
